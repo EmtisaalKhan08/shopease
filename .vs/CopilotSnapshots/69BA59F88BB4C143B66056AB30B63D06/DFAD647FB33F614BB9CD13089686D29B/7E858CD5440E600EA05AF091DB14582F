@@ -1,0 +1,74 @@
+﻿@model IEnumerable<ShopEase.Models.Product>
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- HERO SECTION -->
+<div class="p-5 mb-4 bg-dark text-white rounded-3 text-center">
+    <div class="container py-5">
+        <h1 class="display-5 fw-bold">Welcome to ShopEase 🛍️</h1>
+        <p class="fs-5">
+            Discover the best products at unbeatable prices.
+        </p>
+        <a href="/Product" class="btn btn-light btn-lg mt-3">
+            Start Shopping
+        </a>
+    </div>
+</div>
+
+<!-- FEATURED PRODUCTS -->
+<div class="container">
+    <h3 class="mb-4">Featured Products</h3>
+
+    <div class="row">
+
+        @foreach (var item in Model.Take(6))
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+
+                    @{ 
+                        string imageSrc;
+                        if (!string.IsNullOrEmpty(item.ImageFileName))
+                        {
+                            var fn = item.ImageFileName.Trim();
+                            var low = fn.ToLowerInvariant();
+                            if (low.StartsWith("http"))
+                            {
+                                imageSrc = fn;
+                            }
+                            else if (fn.StartsWith("/"))
+                            {
+                                // already an app path like /images/products/xxx
+                                imageSrc = Url.Content("~" + fn);
+                            }
+                            else
+                            {
+                                // filenames are stored under wwwroot/images/products/
+                                imageSrc = Url.Content($"~/images/products/{fn}");
+                            }
+                        }
+                        else
+                        {
+                            imageSrc = Url.Content($"~/images/products/product-{item.ProductId}.jpg");
+                        }
+                    }
+                    <img src="@imageSrc" class="card-img-top" alt="@item.ProductName">
+                    <div class="card-body">
+                        <h5>@item.ProductName</h5>
+                        <p class="text-muted">@item.Category?.CategoryName</p>
+                        <p><b>Rs. @item.Price</b></p>
+
+                        <a href="/Product/Details/@item.ProductId"
+                           class="btn btn-dark w-100">
+                            View Product
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        }
+
+    </div>
+</div>

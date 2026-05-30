@@ -1,0 +1,107 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ShopEase.Data;
+using ShopEase.Models;
+using ShopEase.Helpers;
+
+namespace ShopEase.Controllers
+{
+    public class ProductController : Controller
+    {
+        private readonly ApplicationDbContext _context;
+
+        public ProductController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        public IActionResult Index()
+        {
+            var products = _context.Products
+                .Include(p => p.Category)
+                .ToList();
+
+            return View(products);
+        }
+
+        public IActionResult Details(int id)
+        {
+            var product = _context.Products
+                .Include(p => p.Category)
+                .FirstOrDefault(p => p.ProductId == id);
+
+            if (product == null)
+                return NotFound();
+
+            List<string> features = new();
+
+            if (product.Category?.CategoryName == "Men Clothing")
+            {
+                features.Add("Premium cotton fabric");
+                features.Add("Comfortable everyday wear");
+                features.Add("Modern and stylish fit");
+                features.Add("Easy to wash and maintain");
+            }
+            else if (product.Category?.CategoryName == "Women Clothing")
+            {
+                features.Add("Elegant and fashionable design");
+                features.Add("Lightweight and comfortable");
+                features.Add("Perfect for casual and formal wear");
+                features.Add("High-quality stitching");
+            }
+            else if (product.Category?.CategoryName == "Beauty")
+            {
+                features.Add("Skin-friendly formula");
+                features.Add("High-quality ingredients");
+                features.Add("Suitable for daily use");
+                features.Add("Trusted beauty collection");
+            }
+            else if (product.Category?.CategoryName == "Footwear")
+            {
+                features.Add("Durable sole construction");
+                features.Add("Comfortable all-day wear");
+                features.Add("Modern stylish look");
+                features.Add("Excellent grip and support");
+            }
+
+            ViewBag.Features = features;
+
+            return View(product);
+        }
+        // 🛒 ORIGINAL ADD TO CART
+        [HttpPost]
+        public IActionResult AddToCart(int id, int quantity)
+        {
+            var product = _context.Products
+                .FirstOrDefault(p => p.ProductId == id);
+
+            if (product == null)
+                return NotFound();
+
+            var cart = HttpContext.Session
+                .GetObject<List<CartItem>>("Cart")
+                ?? new List<CartItem>();
+
+            var existingItem = cart.FirstOrDefault(c => c.ProductId == id);
+
+            if (existingItem != null)
+            {
+                existingItem.Quantity += quantity;
+            }
+            else
+            {
+                cart.Add(new CartItem
+                {
+                    ProductId = product.ProductId,
+                    ProductName = product.ProductName,
+                    Price = product.Price,
+                    Quantity = quantity
+                });
+            }
+
+            HttpContext.Session.SetObject("Cart", cart);
+
+            return Json(new { success = true, message = "Added to cart" });
+        }
+    }
+}

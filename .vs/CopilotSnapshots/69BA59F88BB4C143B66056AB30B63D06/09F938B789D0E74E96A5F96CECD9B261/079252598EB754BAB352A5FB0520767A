@@ -1,0 +1,142 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ShopEase.Data;
+using ShopEase.Models;
+using ShopEase.Helpers;
+using Microsoft.AspNetCore.Hosting;
+using System.IO;
+
+namespace ShopEase.Controllers
+{
+    public class ProductController : Controller
+    {
+        private readonly ApplicationDbContext _context;
+        private readonly IWebHostEnvironment _env;
+
+        public ProductController(ApplicationDbContext context, IWebHostEnvironment env)
+        {
+            _context = context;
+            _env = env;
+        }
+
+        public IActionResult Index()
+        {
+            var products = _context.Products
+                .Include(p => p.Category)
+                .ToList();
+
+            return View(products);
+        }
+
+        [HttpGet]
+        public IActionResult Image(int id)
+        {
+            var product = _context.Products.Find(id);
+            if (product == null)
+                return NotFound();
+
+            var fileName = !string.IsNullOrEmpty(product.ImageFileName) ? product.ImageFileName : $"product-{id}.jpg";
+            var path = Path.Combine(_env.WebRootPath, "images", fileName);
+
+            if (!System.IO.File.Exists(path))
+                return NotFound();
+
+            var ext = Path.GetExtension(path).ToLowerInvariant();
+            var contentType = ext switch
+            {
+                ".jpg" or ".jpeg" or ".jfif" => "image/jpeg",
+                ".png" => "image/png",
+                ".gif" => "image/gif",
+                ".webp" => "image/webp",
+                _ => "application/octet-stream",
+            };
+
+            return PhysicalFile(path, contentType);
+        }
+
+        public IActionResult Details(int id)
+        {
+            var product = _context.Products
+                .Include(p => p.Category)
+                .FirstOrDefault(p => p.ProductId == id);
+
+            if (product == null)
+                return NotFound();
+
+            List<string> features = new();
+
+            // Use CategoryId to select features. Update mapping as needed:
+            // 1 => Men Clothing
+            // 2 => Women Clothing
+            // 3 => Beauty
+            switch (product.CategoryId)
+            {
+                case 1:
+                    features.Add("Premium cotton fabric");
+                    features.Add("Comfortable everyday wear");
+                    features.Add("Modern and stylish fit");
+                    features.Add("Easy to wash and maintain");
+                    break;
+                case 2:
+                    features.Add("Elegant and fashionable design");
+                    features.Add("Lightweight and comfortable");
+                    features.Add("Perfect for casual and formal wear");
+                    features.Add("High-quality stitching");
+                    break;
+                case 3:
+                    features.Add("Skin-friendly formula");
+                    features.Add("High-quality ingredients");
+                    features.Add("Suitable for daily use");
+                    features.Add("Trusted beauty collection");
+                    break;
+                default:
+                    // Fallback features (e.g., Footwear or other categories)
+                    features.Add("Durable sole construction");
+                    features.Add("Comfortable all-day wear");
+                    features.Add("Modern stylish look");
+                    features.Add("Excellent grip and support");
+                    break;
+            }
+
+            ViewBag.Features = features;
+
+            return View(product);
+        }
+
+        // 🛒 ORIGINAL ADD TO CART
+        [HttpPost]
+        public IActionResult AddToCart(int id, int quantity)
+        {
+            var product = _context.Products
+                .FirstOrDefault(p => p.ProductId == id);
+
+            if (product == null)
+                return NotFound();
+
+            var cart = HttpContext.Session
+                .GetObject<List<CartItem>>("Cart")
+                ?? new List<CartItem>();
+
+            var existingItem = cart.FirstOrDefault(c => c.ProductId == id);
+
+            if (existingItem != null)
+            {
+                existingItem.Quantity += quantity;
+            }
+            else
+            {
+                cart.Add(new CartItem
+                {
+                    ProductId = product.ProductId,
+                    ProductName = product.ProductName,
+                    Price = product.Price,
+                    Quantity = quantity
+                });
+            }
+
+            HttpContext.Session.SetObject("Cart", cart);
+
+            return Json(new { success = true, message = "Added to cart" });
+        }
+    }
+}

@@ -1,0 +1,87 @@
+﻿@model IEnumerable<ShopEase.Models.Product>
+
+@{
+    ViewData["Title"] = "Products";
+}
+
+<div class="hero-section text-center py-5">
+    <h1 class="display-4 fw-bold">SHOP EASE</h1>
+    <p class="lead">Fashion • Beauty • Lifestyle</p>
+</div>
+
+<div class="container mt-4">
+
+    <div class="row">
+
+        @foreach (var product in Model)
+        {
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+
+                <!-- CLICKABLE CARD WRAPPER (ONLY ADDITION) -->
+                <a href="/Product/Details/@product.ProductId" style="text-decoration:none; color:inherit; display:block;">
+
+                    <div class="product-card">
+
+                        <div class="product-image">
+                            <img src="@Url.Action("Image", "Product", new { id = product.ProductId })"
+                                 style="object-fit:cover;" />
+                        </div>
+
+                        <div class="product-info">
+
+                            <span class="category-tag">
+                                @product.Category.CategoryName
+                            </span>
+
+                            <h5>@product.ProductName</h5>
+
+                            <p>@product.Description</p>
+
+                            <div class="price-row">
+
+                                <span class="price">
+                                    Rs. @product.Price
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </a>
+                <!-- FIX: prevent navigation when clicking button -->
+                <button class="btn btn-dark add-to-cart"
+                        data-id="@product.ProductId">
+                    Add To Cart
+                </button>
+
+                <div class="text-success small mt-1 message"></div>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+@section Scripts {
+
+    <script>
+        $(".add-to-cart").click(function () {
+
+            var button = $(this);
+            var id = button.data("id");
+
+            $.ajax({
+                url: '/Product/AddToCart',
+                type: 'POST',
+                data: { id: id, quantity: 1 },
+
+                success: function (response) {
+                    button.next(".message").text(response.message);
+                }
+            });
+
+        });
+    </script>
+
+}

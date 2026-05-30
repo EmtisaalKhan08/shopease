@@ -1,0 +1,57 @@
+﻿@{
+    ViewData["Title"] = "Order Success";
+}
+
+<div class="container mt-5">
+
+    <div class="text-center">
+
+        <h2 class="mb-4">
+            🎉 Order Placed Successfully!
+        </h2>
+
+        <p class="lead">
+            Thank you for shopping with ShopEase.
+        </p>
+
+        <p>
+            Your order has been received and is being processed.
+        </p>
+
+        <div class="card mx-auto mt-4 shadow-sm" style="max-width: 400px;">
+
+            <div class="card-body">
+
+                <h5 class="card-title">
+                    Order Confirmation
+                </h5>
+
+                <hr />
+
+                <p class="mb-0">
+                    <strong>Order ID:</strong>
+                </p>
+
+                <h3 class="text-success">
+                    #@ViewBag.OrderId
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="mt-4">
+
+            <a href="/Product" class="btn btn-dark me-2">
+                Continue Shopping
+            </a>
+
+            <a href="/Cart" class="btn btn-outline-secondary">
+                View Cart
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

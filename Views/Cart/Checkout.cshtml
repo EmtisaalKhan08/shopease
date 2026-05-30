@@ -1,0 +1,99 @@
+﻿@model ShopEase.Models.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Checkout";
+
+    decimal grandTotal = Model.CartItems.Sum(x => x.Price * x.Quantity);
+}
+
+<div class="container mt-4">
+
+    <h2>Checkout</h2>
+
+    <div class="row">
+
+        <!-- CUSTOMER FORM -->
+        <div class="col-md-6">
+
+            <h4>Customer Information</h4>
+
+            <form asp-action="PlaceOrder" asp-controller="Cart" method="post">
+
+                <div class="mb-3">
+                    <label>Name</label>
+                    <input asp-for="Name" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Email</label>
+                    <input asp-for="Email" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Phone</label>
+                    <input asp-for="Phone" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Address</label>
+                    <textarea asp-for="Address" class="form-control"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    Place Order
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- ORDER SUMMARY -->
+        <div class="col-md-6">
+
+            <h4>Order Summary</h4>
+
+            <table class="table table-bordered">
+
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model.CartItems)
+                    {
+                        <tr>
+                            <td>@item.ProductName</td>
+
+                            <td>Rs. @item.Price</td>
+
+                            <td>@item.Quantity</td>
+
+                            <td>
+                                Rs. @(item.Price * item.Quantity)
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+            <h4>Grand Total: Rs. @grandTotal</h4>
+
+            
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
